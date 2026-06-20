@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ChainIntegrity {
+  INTACT
+  COMPROMISED
+  UNVERIFIED
+}
+
+model Agent {
+  id        String    @id
+  name      String
+  publicKey String
+  createdAt DateTime  @default(now())
+  receipts  Receipt[]
+}
+
+model Receipt {
+  id            String    @id
+  version       String
+  chainIndex    Int       @unique
+  agentId       String
+  agentName     String
+  action        String
+  resource      String
+  inputHash     String
+  outputHash    String
+  riskLevel     RiskLevel
+  timestamp     DateTime
+  prevHash      String
+  sessionId     String
+  metadata      Json
+  hash          String    @unique
+  signature     String
+  createdAt     DateTime  @default(now())
+  agent         Agent     @relation(fields: [agentId], references: [id])
+
+  @@index([agentId, timestamp])
+  @@index([riskLevel, timestamp])
+  @@index([sessionId])
+  @@index([action])
+}
+
+model ChainStatus {
+  id             Int            @id @default(1)
+  headHash       String
+  count          Int
+  integrity      ChainIntegrity @default(UNVERIFIED)
+  lastVerifiedAt DateTime?
+  brokenAt       Json?
+  updatedAt      DateTime       @updatedAt
+}
+
+model Alert {
+  id         String   @id
+  type       String
+  receiptId  String?
+  chainIndex Int?
+  reason     String?
+  ruleId     String?
+  message    String
+  observed   Int?
+  threshold  Int?
+  createdAt  DateTime @default(now())
+}
