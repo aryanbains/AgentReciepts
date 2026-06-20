@@ -1,0 +1,25 @@
+{
+  "name": "agent-receipts",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.11.0",
+  "scripts": {
+    "build": "pnpm -r --if-present build",
+    "dev": "pnpm -r --parallel --if-present dev",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test:phase1": "pnpm --filter @agent-receipts/sdk test && pnpm --filter @agent-receipts/server test && pnpm test:python",
+    "test:python": "py -3.14 -m pytest packages/python-sdk/tests",
+    "test:interop": "$env:RUN_PYTHON_INTEROP='1'; pnpm --filter @agent-receipts/server test:interop",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0",
+    "turbo": "^2.0.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

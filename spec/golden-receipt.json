@@ -1,0 +1,28 @@
+{
+  "unsigned": {
+    "version": "1.0",
+    "id": "018f0f4e-7b5f-7b56-8c79-4fefdeadc001",
+    "chainIndex": 0,
+    "agentId": "support-agent",
+    "agentName": "Support Agent",
+    "action": "DB_READ",
+    "resource": "orders.table",
+    "inputHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "outputHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "riskLevel": "LOW",
+    "timestamp": "2026-06-21T00:00:00.000Z",
+    "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "sessionId": "ticket-001",
+    "metadata": {
+      "durationMs": 12,
+      "confidence": 0.95,
+      "humanApproved": false,
+      "policyVersion": "risk-v1"
+    }
+  },
+  "privateKey": "ed25519-priv:0101010101010101010101010101010101010101010101010101010101010101",
+  "publicKey": "ed25519-pub:8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+  "expectedCanonical": "{\"action\":\"DB_READ\",\"agentId\":\"support-agent\",\"agentName\":\"Support Agent\",\"chainIndex\":0,\"id\":\"018f0f4e-7b5f-7b56-8c79-4fefdeadc001\",\"inputHash\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"metadata\":{\"confidence\":0.95,\"durationMs\":12,\"humanApproved\":false,\"policyVersion\":\"risk-v1\"},\"outputHash\":\"sha256:2222222222222222222222222222222222222222222222222222222222222222\",\"prevHash\":\"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\"resource\":\"orders.table\",\"riskLevel\":\"LOW\",\"sessionId\":\"ticket-001\",\"timestamp\":\"2026-06-21T00:00:00.000Z\",\"version\":\"1.0\"}",
+  "expectedHash": "sha256:d71cb4d1ff13ba87203804be1e455a447fa03cd9079b3345b29a57d2c994e9ef",
+  "expectedSignature": "ed25519:5c34dbe55e7f325a9c0048d122ff15fad2d855abe0ffd7a7e67a01c58dad6b2ce2827eee893e2ca2c78b02f53f0489789f71375342e2681048d2812a2bfcba03"
+}
