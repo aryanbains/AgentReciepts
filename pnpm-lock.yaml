@@ -35,9 +35,15 @@ importers:
       '@agent-receipts/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@fastify/cors':
+        specifier: ^11.0.0
+        version: 11.2.0
       dotenv:
         specifier: ^16.6.0
         version: 16.6.1
+      fastify:
+        specifier: ^5.4.0
+        version: 5.8.5
     devDependencies:
       '@types/node':
         specifier: ^24.0.0

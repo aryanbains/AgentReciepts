@@ -14,3 +14,4 @@ __pycache__/
 .venv/
 prisma/dev.db
 audit-exports/
+.run/

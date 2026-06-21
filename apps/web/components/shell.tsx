@@ -5,6 +5,7 @@ import {
   Bot,
   Download,
   GitBranch,
+  MessageSquareText,
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
@@ -14,6 +15,7 @@ import { useLiveStore } from "../lib/store";
 
 const links = [
   { href: "/", label: "Live", icon: Activity },
+  { href: "/agent", label: "Agent Console", icon: MessageSquareText },
   { href: "/chain", label: "Chain", icon: GitBranch },
   { href: "/agents", label: "Agents", icon: Bot },
   { href: "/audit", label: "Audit", icon: Download },

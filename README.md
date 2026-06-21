@@ -22,7 +22,7 @@ as production authentication.
 With the server running, generate a representative chain without credentials:
 
 ```sh
-pnpm --filter @agent-receipts/sample-agent dev
+pnpm --filter @agent-receipts/sample-agent agent
 ```
 
 Set `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` to run the same tool loop with
@@ -30,6 +30,11 @@ a live model. Set `AGENT_MODE=scripted` for deterministic offline runs,
 `AGENT_MODE=openrouter` to require a live key, or leave it at `auto`. Enable
 `ENABLE_CHAOS=true` only in a demo environment, then call
 `POST /v1/dev/tamper` to demonstrate continuous compromise detection.
+
+The browser Agent Console is available at `http://localhost:3000/agent`.
+`pnpm dev` starts the API, dashboard, and interactive agent service together.
+Prompts entered in the console execute through the configured model and their
+tool receipts stream into both the console and Live dashboard.
 
 ## Production adapters
 

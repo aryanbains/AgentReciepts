@@ -3,10 +3,10 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 const colors = {
-  LOW: "#57d6a0",
-  MEDIUM: "#f4c95d",
-  HIGH: "#ff8a4c",
-  CRITICAL: "#ff5263",
+  LOW: "#f5f5f5",
+  MEDIUM: "#b8b8b8",
+  HIGH: "#727272",
+  CRITICAL: "#303030",
 };
 
 export function RiskChart({
