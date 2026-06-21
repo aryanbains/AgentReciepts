@@ -1,4 +1,4 @@
-import { PrismaClient, type Prisma } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import type { Receipt } from "@agent-receipts/sdk";
 import type {
   AgentRecord,
@@ -35,13 +35,17 @@ export class PrismaReceiptStore implements ReceiptStore {
   }
 
   async appendReceipt(receipt: Receipt): Promise<void> {
-    await this.prisma.receipt.create({
-      data: {
-        ...receipt,
-        timestamp: new Date(receipt.timestamp),
-        metadata: receipt.metadata as unknown as Prisma.InputJsonValue,
-      },
-    });
+    try {
+      await this.prisma.receipt.create({
+        data: {
+          ...receipt,
+          timestamp: new Date(receipt.timestamp),
+          metadata: receipt.metadata as unknown as Prisma.InputJsonValue,
+        },
+      });
+    } catch (error) {
+      throw normalizePrismaWriteError(error);
+    }
   }
 
   async getReceipt(id: string): Promise<Receipt | undefined> {
@@ -158,4 +162,26 @@ export class PrismaReceiptStore implements ReceiptStore {
       signature: result.signature,
     };
   }
+}
+
+export function normalizePrismaWriteError(error: unknown): Error {
+  if (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2002"
+  ) {
+    const target = Array.isArray(error.meta?.target)
+      ? error.meta.target.map(String)
+      : [String(error.meta?.target ?? "")];
+    if (target.some((field) => field.includes("hash"))) {
+      return new Error("DUPLICATE_HASH");
+    }
+    if (target.some((field) => field.includes("id"))) {
+      return new Error("DUPLICATE_RECEIPT");
+    }
+    if (target.some((field) => field.includes("chainIndex"))) {
+      return new Error("INDEX_CONFLICT");
+    }
+    return new Error("DUPLICATE_RECEIPT");
+  }
+  return error instanceof Error ? error : new Error("DATABASE_WRITE_FAILED");
 }

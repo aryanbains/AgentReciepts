@@ -36,7 +36,18 @@ export const receiptSchema = z.object({
 
 export const thresholdSchema = z.object({
   id: z.string().min(1),
-  resourcePattern: z.string().min(1),
+  resourcePattern: z.string().min(1).refine(
+    (value) => {
+      try {
+        new RegExp(value);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { message: "resourcePattern must be a valid regular expression" },
+  ),
   threshold: z.number().int().positive(),
   windowMs: z.number().int().positive(),
+  cooldownMs: z.number().int().nonnegative().default(60_000),
 });

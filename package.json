@@ -10,12 +10,13 @@
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
     "test:phase1": "pnpm --filter @agent-receipts/sdk test && pnpm --filter @agent-receipts/server test && pnpm test:python",
-    "test:python": "py -3.14 -m pytest packages/python-sdk/tests",
-    "test:interop": "$env:RUN_PYTHON_INTEROP='1'; pnpm --filter @agent-receipts/server test:interop",
+    "test:python": "node scripts/run-python.mjs -m pytest packages/python-sdk/tests",
+    "test:interop": "node scripts/run-interop.mjs",
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "dotenv": "^16.6.0",
     "eslint": "^9.0.0",
     "prettier": "^3.0.0",
     "turbo": "^2.0.0",

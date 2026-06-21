@@ -14,6 +14,7 @@ interface LiveState {
   addReceipt: (receipt: Receipt) => void;
   setStatus: (status: ChainStatus) => void;
   addAlert: (alert: Alert) => void;
+  setAlerts: (alerts: Alert[]) => void;
 }
 
 export const useLiveStore = create<LiveState>((set) => ({
@@ -40,4 +41,11 @@ export const useLiveStore = create<LiveState>((set) => ({
     set((state) => ({
       alerts: [alert, ...state.alerts.filter((item) => item.id !== alert.id)],
     })),
+  setAlerts: (alerts) =>
+    set({
+      alerts: [...alerts].sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      ),
+    }),
 }));

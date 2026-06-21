@@ -11,7 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@agent-receipts/sdk": "workspace:*"
+    "@agent-receipts/sdk": "workspace:*",
+    "dotenv": "^16.6.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

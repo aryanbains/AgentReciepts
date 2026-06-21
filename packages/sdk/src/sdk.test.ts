@@ -44,6 +44,12 @@ describe("canonical JSON and crypto", () => {
     );
   });
 
+  it("preserves explicit null while omitting undefined object fields", () => {
+    expect(canonicalize({ absent: undefined, present: null })).toBe(
+      '{"present":null}',
+    );
+  });
+
   it("matches the SHA-256 known answer for a canonical empty string", async () => {
     expect(await hashValue("")).toBe(
       "sha256:12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",

@@ -34,6 +34,10 @@ literals, and numbers must be finite. Producers should avoid non-integer
 numbers except `metadata.confidence`, which is constrained to 0..1 and encoded
 without insignificant trailing zeroes.
 
+Explicit JSON `null` values are preserved. Language-specific missing values
+such as JavaScript `undefined` are omitted from objects and are not protocol
+values.
+
 UTF-8 bytes of this JSON are hashed with SHA-256. Hashes use
 `sha256:<64 lowercase hex>`. Signatures use `ed25519:<128 lowercase hex>`.
 Public and private keys use `ed25519-pub:<64 lowercase hex>` and

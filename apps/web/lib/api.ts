@@ -3,7 +3,11 @@ import type { AgentSummary, Alert, ChainStatus, Stats } from "./types";
 
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:4000";
-const API_KEY = process.env.NEXT_PUBLIC_AGENT_RECEIPTS_API_KEY;
+export const API_KEY = process.env.NEXT_PUBLIC_AGENT_RECEIPTS_API_KEY;
+
+export function pollingInterval(connected: boolean): number {
+  return connected ? 30_000 : 3_000;
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
@@ -32,6 +36,29 @@ export const api = {
   stats: () => request<Stats>("/v1/stats"),
   agents: () => request<{ agents: AgentSummary[] }>("/v1/agents"),
   alerts: () => request<{ alerts: Alert[] }>("/v1/alerts"),
+  thresholds: () =>
+    request<{
+      thresholds: Array<{
+        id: string;
+        resourcePattern: string;
+        threshold: number;
+        windowMs: number;
+        cooldownMs: number;
+      }>;
+    }>("/v1/thresholds"),
+  saveThreshold: (
+    id: string,
+    rule: {
+      resourcePattern: string;
+      threshold: number;
+      windowMs: number;
+      cooldownMs: number;
+    },
+  ) =>
+    request(`/v1/thresholds/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      body: JSON.stringify(rule),
+    }),
   verify: () =>
     request<VerificationResult>("/v1/chain/verify", { method: "POST" }),
   exportUrl: (format: "json" | "csv", query = "") =>

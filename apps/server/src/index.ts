@@ -1,8 +1,12 @@
+import { config } from "dotenv";
+import { resolve } from "node:path";
 import { createClient } from "redis";
 import { buildServer } from "./app.js";
 import { RedisSocketBroadcaster } from "./broadcast.js";
 import { PrismaReceiptStore } from "./prisma-store.js";
 import { MemoryReceiptStore } from "./store.js";
+
+config({ path: resolve(import.meta.dirname, "../../../.env") });
 
 const port = Number(process.env.PORT ?? 4000);
 const host = process.env.HOST ?? "127.0.0.1";

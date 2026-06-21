@@ -36,9 +36,10 @@ describe.skipIf(!enabled)("live TypeScript/Python interoperability", () => {
       process.cwd(),
       "../../packages/python-sdk/tests/live_client.py",
     );
-    const command = process.platform === "win32" ? "py" : "python3";
-    const args = process.platform === "win32" ? ["-3.14", script] : [script];
-    const result = await runChild(command, args, {
+    const command =
+      process.env.PYTHON_EXECUTABLE ??
+      (process.platform === "win32" ? "python" : "python3");
+    const result = await runChild(command, [script], {
       ...process.env,
       AGENT_RECEIPTS_URL: address,
       AGENT_RECEIPTS_API_KEY: "interop-key",

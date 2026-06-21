@@ -25,8 +25,14 @@ describe("realtime delivery and continuous verification", () => {
     const address = await server.app.listen({ host: "127.0.0.1", port: 0 });
     close = () => server.app.close();
 
-    const firstClient = connect(address, { transports: ["websocket"] });
-    const secondClient = connect(address, { transports: ["websocket"] });
+    const firstClient = connect(address, {
+      transports: ["websocket"],
+      auth: { token: "live-key" },
+    });
+    const secondClient = connect(address, {
+      transports: ["websocket"],
+      auth: { token: "live-key" },
+    });
     sockets.push(firstClient, secondClient);
     await Promise.all([once(firstClient, "connect"), once(secondClient, "connect")]);
 
@@ -94,6 +100,19 @@ describe("realtime delivery and continuous verification", () => {
       reason: "INVALID_HASH",
     });
   }, 10_000);
+
+  it("rejects unauthenticated realtime clients when API auth is enabled", async () => {
+    const server = await buildServer({ apiKey: "live-key" });
+    const address = await server.app.listen({ host: "127.0.0.1", port: 0 });
+    close = () => server.app.close();
+    const socket = connect(address, {
+      transports: ["websocket"],
+      reconnection: false,
+    });
+    sockets.push(socket);
+    const error = await once(socket, "connect_error");
+    expect(error.message).toBe("UNAUTHORIZED");
+  });
 });
 
 function once(socket: Socket, event: string): Promise<any> {

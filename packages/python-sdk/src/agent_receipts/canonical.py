@@ -27,7 +27,6 @@ def canonicalize(value: Any) -> str:
             + ":"
             + canonicalize(value[key])
             for key in sorted(value)
-            if value[key] is not None or key in value
         )
         return "{" + ",".join(pairs) + "}"
     raise TypeError(f"Canonical JSON cannot encode {type(value).__name__}")

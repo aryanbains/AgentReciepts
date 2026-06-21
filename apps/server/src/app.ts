@@ -25,6 +25,8 @@ interface ThresholdRule {
   resourcePattern: string;
   threshold: number;
   windowMs: number;
+  cooldownMs: number;
+  lastTriggeredAt?: number;
 }
 
 export interface BuildServerOptions {
@@ -40,6 +42,13 @@ export async function buildServer(options: BuildServerOptions = {}) {
   await app.register(cors, { origin: true });
   const store = options.store ?? new MemoryReceiptStore();
   const io = new SocketServer(app.server, { cors: { origin: "*" } });
+  if (options.apiKey) {
+    io.use((socket, next) => {
+      const token = socket.handshake.auth.token as string | undefined;
+      if (token === options.apiKey) return next();
+      next(new Error("UNAUTHORIZED"));
+    });
+  }
   const broadcaster =
     (await options.broadcasterFactory?.(io)) ?? new SocketBroadcaster(io);
   const thresholds = new Map<string, ThresholdRule>();
@@ -218,11 +227,19 @@ export async function buildServer(options: BuildServerOptions = {}) {
       id: (request.params as { id: string }).id,
     });
     if (!parsed.success) return reply.code(400).send({ error: "INVALID_THRESHOLD" });
-    thresholds.set(parsed.data.id, parsed.data);
+    const existing = thresholds.get(parsed.data.id);
+    thresholds.set(parsed.data.id, {
+      ...parsed.data,
+      lastTriggeredAt: existing?.lastTriggeredAt,
+    });
     return parsed.data;
   });
 
-  app.get("/v1/thresholds", async () => ({ thresholds: [...thresholds.values()] }));
+  app.get("/v1/thresholds", async () => ({
+    thresholds: [...thresholds.values()].map(
+      ({ lastTriggeredAt: _lastTriggeredAt, ...rule }) => rule,
+    ),
+  }));
 
   app.get("/v1/audit/export", async (request, reply) => {
     const query = request.query as ReceiptFilters & { format?: "json" | "csv" };
@@ -310,7 +327,15 @@ async function evaluateThresholds(
     const observed = (await store.listReceipts({ from: cutoff })).filter((candidate) =>
       new RegExp(rule.resourcePattern, "i").test(candidate.resource),
     ).length;
-    if (observed !== rule.threshold) continue;
+    if (observed < rule.threshold) continue;
+    const now = Date.now();
+    if (
+      rule.lastTriggeredAt !== undefined &&
+      now - rule.lastTriggeredAt < rule.cooldownMs
+    ) {
+      continue;
+    }
+    rule.lastTriggeredAt = now;
     const alert: AlertRecord = {
       id: crypto.randomUUID(),
       type: "THRESHOLD",

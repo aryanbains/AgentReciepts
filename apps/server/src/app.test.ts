@@ -215,6 +215,48 @@ describe("AgentReceipts server", () => {
     expect(csv.body).toContain(first.id);
   });
 
+  it("alerts at or above a threshold without re-firing during cooldown", async () => {
+    const keys = await register();
+    await server.app.inject({
+      method: "PUT",
+      url: "/v1/thresholds/pii-burst",
+      headers: { authorization: "Bearer test-key" },
+      payload: {
+        resourcePattern: "pii",
+        threshold: 2,
+        windowMs: 60_000,
+        cooldownMs: 60_000,
+      },
+    });
+
+    let previousHash = "sha256:" + "0".repeat(64);
+    for (let index = 0; index < 3; index += 1) {
+      const item = await receipt(keys, {
+        id: crypto.randomUUID(),
+        chainIndex: index,
+        prevHash: previousHash,
+        resource: "users_pii.table",
+        riskLevel: "HIGH",
+      });
+      previousHash = item.hash;
+      const response = await server.app.inject({
+        method: "POST",
+        url: "/v1/receipts",
+        headers: { authorization: "Bearer test-key" },
+        payload: item,
+      });
+      expect(response.statusCode).toBe(201);
+    }
+
+    const alerts = await store.listAlerts();
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toMatchObject({
+      type: "THRESHOLD",
+      observed: 2,
+      threshold: 2,
+    });
+  });
+
   it("verifies the full chain before exporting a filtered segment", async () => {
     const keys = await register();
     const first = await receipt(keys);

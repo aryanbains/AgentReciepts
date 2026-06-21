@@ -21,6 +21,7 @@ def test_cross_language_golden_file():
     assert receipt["hash"] == GOLDEN["expectedHash"]
     assert receipt["signature"] == GOLDEN["expectedSignature"]
     assert verify_receipt(receipt, GOLDEN["publicKey"]) == (True, None)
+    assert canonicalize({"present": None}) == '{"present":null}'
 
 
 def test_mutation_and_chain_detection():

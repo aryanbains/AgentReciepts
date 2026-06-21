@@ -1,5 +1,6 @@
 import type { Receipt } from "@agent-receipts/sdk";
 import { beforeEach, describe, expect, it } from "vitest";
+import { pollingInterval } from "./api";
 import { useLiveStore } from "./store";
 
 function receipt(index: number): Receipt {
@@ -33,5 +34,31 @@ describe("live receipt ordering", () => {
     store.addReceipt(receipt(1));
     store.addReceipt(receipt(1));
     expect(useLiveStore.getState().receipts.map((item) => item.chainIndex)).toEqual([0, 1, 2]);
+  });
+
+  it("uses fast polling only while realtime is disconnected", () => {
+    expect(pollingInterval(false)).toBe(3_000);
+    expect(pollingInterval(true)).toBe(30_000);
+  });
+
+  it("hydrates alerts newest-first", () => {
+    useLiveStore.getState().setAlerts([
+      {
+        id: "old",
+        type: "THRESHOLD",
+        message: "old",
+        createdAt: "2026-06-20T00:00:00.000Z",
+      },
+      {
+        id: "new",
+        type: "TAMPER",
+        message: "new",
+        createdAt: "2026-06-21T00:00:00.000Z",
+      },
+    ]);
+    expect(useLiveStore.getState().alerts.map((alert) => alert.id)).toEqual([
+      "new",
+      "old",
+    ]);
   });
 });

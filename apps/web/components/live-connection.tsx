@@ -3,7 +3,7 @@
 import type { Receipt } from "@agent-receipts/sdk";
 import { useEffect } from "react";
 import { io } from "socket.io-client";
-import { API_URL } from "../lib/api";
+import { API_KEY, API_URL } from "../lib/api";
 import { useLiveStore } from "../lib/store";
 import type { Alert, ChainStatus } from "../lib/types";
 
@@ -17,6 +17,7 @@ export function LiveConnection() {
     const socket = io(API_URL, {
       transports: ["websocket", "polling"],
       reconnection: true,
+      auth: { token: API_KEY },
     });
     socket.on("connect", () => setConnected(true));
     socket.on("disconnect", () => setConnected(false));

@@ -20,6 +20,9 @@ export interface Alert {
   receiptId?: string;
   chainIndex?: number;
   reason?: string;
+  ruleId?: string;
+  observed?: number;
+  threshold?: number;
 }
 
 export interface AgentSummary {

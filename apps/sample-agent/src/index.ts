@@ -3,12 +3,16 @@ import {
   HttpTransport,
   generateKeyPair,
 } from "@agent-receipts/sdk";
+import { config } from "dotenv";
+import { resolve } from "node:path";
 import { SupportAgent } from "./agent.js";
 import { OpenRouterClient } from "./openrouter.js";
 import { ScriptedClient } from "./scripted.js";
 
+config({ path: resolve(import.meta.dirname, "../../../.env") });
+
 const generated = generateKeyPair();
-const privateKey = process.env.AGENT_PRIVATE_KEY ?? generated.privateKey;
+const privateKey = process.env.AGENT_PRIVATE_KEY || generated.privateKey;
 if (!process.env.AGENT_PRIVATE_KEY) {
   console.warn(`Generated ephemeral signing key. Persist this for reuse:\n${privateKey}`);
 }
@@ -23,10 +27,17 @@ const sdk = new AgentReceipts({
   ),
 });
 
-const client = process.env.OPENROUTER_API_KEY
+const mode = process.env.AGENT_MODE ?? "auto";
+if (mode === "openrouter" && !process.env.OPENROUTER_API_KEY) {
+  throw new Error("AGENT_MODE=openrouter requires OPENROUTER_API_KEY");
+}
+const useOpenRouter =
+  mode === "openrouter" ||
+  (mode === "auto" && Boolean(process.env.OPENROUTER_API_KEY));
+const client = useOpenRouter
   ? new OpenRouterClient(
-      process.env.OPENROUTER_API_KEY,
-      process.env.OPENROUTER_MODEL ?? "~openai/gpt-latest",
+      process.env.OPENROUTER_API_KEY!,
+      process.env.OPENROUTER_MODEL ?? "deepseek/deepseek-v4-flash",
     )
   : new ScriptedClient();
 const agent = new SupportAgent(client, sdk);

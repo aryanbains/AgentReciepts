@@ -3,22 +3,43 @@
 import { useQuery } from "@tanstack/react-query";
 import { Activity, Bot, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useEffect } from "react";
+import { AlertPanel } from "../components/alert-panel";
 import { EmptyState, ErrorState, LoadingState } from "../components/page-state";
-import { ReceiptCard } from "../components/receipt-card";
 import { RiskChart } from "../components/risk-chart";
 import { StatusBadge } from "../components/status-badge";
-import { api } from "../lib/api";
+import { ThresholdManager } from "../components/threshold-manager";
+import { VirtualReceiptList } from "../components/virtual-receipt-list";
+import { api, pollingInterval } from "../lib/api";
 import { useLiveStore } from "../lib/store";
 
 export default function LivePage() {
-  const receiptQuery = useQuery({ queryKey: ["receipts"], queryFn: () => api.receipts() });
-  const statusQuery = useQuery({ queryKey: ["status"], queryFn: api.status });
-  const statsQuery = useQuery({ queryKey: ["stats"], queryFn: api.stats });
+  const connected = useLiveStore((state) => state.connected);
+  const refetchInterval = pollingInterval(connected);
+  const receiptQuery = useQuery({
+    queryKey: ["receipts"],
+    queryFn: () => api.receipts(),
+    refetchInterval,
+  });
+  const statusQuery = useQuery({
+    queryKey: ["status"],
+    queryFn: api.status,
+    refetchInterval,
+  });
+  const statsQuery = useQuery({
+    queryKey: ["stats"],
+    queryFn: api.stats,
+    refetchInterval,
+  });
+  const alertsQuery = useQuery({
+    queryKey: ["alerts"],
+    queryFn: api.alerts,
+    refetchInterval,
+  });
   const hydrate = useLiveStore((state) => state.hydrateReceipts);
   const setStatus = useLiveStore((state) => state.setStatus);
+  const setAlerts = useLiveStore((state) => state.setAlerts);
   const receipts = useLiveStore((state) => state.receipts);
   const liveStatus = useLiveStore((state) => state.status);
-  const connected = useLiveStore((state) => state.connected);
 
   useEffect(() => {
     if (receiptQuery.data) hydrate(receiptQuery.data.receipts);
@@ -26,6 +47,9 @@ export default function LivePage() {
   useEffect(() => {
     if (statusQuery.data) setStatus(statusQuery.data);
   }, [setStatus, statusQuery.data]);
+  useEffect(() => {
+    if (alertsQuery.data) setAlerts(alertsQuery.data.alerts);
+  }, [alertsQuery.data, setAlerts]);
 
   const risk = receipts.reduce(
     (counts, receipt) => {
@@ -61,20 +85,18 @@ export default function LivePage() {
           {receiptQuery.isLoading ? <LoadingState /> : receipts.length === 0 ? (
             <EmptyState message="No receipts yet. Run the sample agent to begin the chain." />
           ) : (
-            <div className="receipt-list">
-              {[...receipts].reverse().map((receipt) => (
-                <ReceiptCard
-                  key={receipt.id}
-                  receipt={receipt}
-                  compromised={liveStatus?.brokenAt?.receiptId === receipt.id}
-                />
-              ))}
-            </div>
+            <VirtualReceiptList
+              receipts={receipts}
+              reverse
+              brokenReceiptId={liveStatus?.brokenAt?.receiptId}
+            />
           )}
         </section>
         <aside className="panel insights-panel">
           <div className="panel-header"><div><h2>Risk distribution</h2><p>Current chain profile</p></div></div>
           <RiskChart risk={risk} />
+          <AlertPanel />
+          <ThresholdManager />
           <div className="agent-activity">
             <h3>Agent activity</h3>
             {Object.entries(statsQuery.data?.agents ?? {}).map(([agent, count]) => (

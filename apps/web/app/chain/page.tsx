@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { EmptyState, ErrorState, LoadingState } from "../../components/page-state";
-import { ReceiptCard } from "../../components/receipt-card";
+import { VirtualReceiptList } from "../../components/virtual-receipt-list";
 import { api } from "../../lib/api";
 
 export default function ChainPage() {
@@ -43,7 +43,7 @@ export default function ChainPage() {
       </div>
       <section className="panel">
         {query.isLoading ? <LoadingState /> : query.isError ? <ErrorState message={query.error.message} /> : filtered.length === 0 ? <EmptyState message="No receipts match these filters." /> :
-          <div className="receipt-list explorer-list">{filtered.map((receipt) => <ReceiptCard key={receipt.id} receipt={receipt} />)}</div>}
+          <VirtualReceiptList receipts={filtered} />}
       </section>
     </div>
   );

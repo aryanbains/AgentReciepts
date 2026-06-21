@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
   color-scheme: dark;
   --bg: #080b10;
@@ -64,6 +68,9 @@ nav { display: grid; gap: 6px; }
 .panel-header p, .panel-header > span { font-size: 11px; color: var(--muted); }
 .receipt-list { max-height: 680px; overflow: auto; padding: 10px; }
 .explorer-list { max-height: none; }
+.virtual-receipt-list { height: min(680px, calc(100vh - 300px)); min-height: 320px; }
+.virtual-receipt-canvas { position: relative; width: 100%; }
+.virtual-receipt-row { position: absolute; top: 0; left: 0; width: 100%; padding-bottom: 1px; }
 .receipt-card { position: relative; border: 1px solid transparent; border-bottom-color: var(--border); background: #0e131b; }
 .receipt-card:first-child { border-radius: 9px 9px 0 0; }
 .receipt-card:hover { border-color: #354151; }
@@ -94,6 +101,21 @@ dd { margin: 0; min-width: 0; font-size: 11px; }
 .agent-activity h3 { font-size: 12px; }
 .agent-activity > div { padding: 9px 0; display: flex; justify-content: space-between; border-top: 1px solid var(--border); font-size: 11px; }
 .agent-activity span { display: flex; gap: 7px; color: var(--muted); }
+.alert-panel, .threshold-manager { padding: 0 18px 18px; border-top: 1px solid var(--border); }
+.alert-panel h3, .threshold-manager h3 { display: flex; align-items: center; gap: 7px; font-size: 12px; margin: 16px 0 10px; }
+.muted-copy { color: var(--muted); font-size: 11px; }
+.alert-list { display: grid; gap: 8px; max-height: 230px; overflow: auto; }
+.alert-item { display: grid; grid-template-columns: auto 1fr; gap: 8px; border: 1px solid var(--border); border-radius: 8px; padding: 9px; color: var(--amber); background: #241f11; }
+.alert-item.tamper { color: #ff9ba5; border-color: #6a2730; background: #2c1216; }
+.alert-item strong { color: inherit; font-size: 11px; }
+.alert-item p { color: var(--text); font-size: 10px; margin: 3px 0; }
+.alert-item time { color: var(--muted); font-size: 9px; }
+.threshold-form { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.threshold-form button { grid-column: 1 / -1; }
+.threshold-list { display: grid; gap: 6px; margin-top: 10px; }
+.threshold-list > div { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--muted); }
+.threshold-list strong { color: var(--text); }
+.form-error { color: #ff9ba5; font-size: 10px; }
 .filter-bar { margin-bottom: 14px; display: flex; gap: 10px; align-items: center; }
 .filter-bar > span { color: var(--muted); font-size: 11px; margin-left: auto; }
 .search-field { flex: 1; display: flex; gap: 8px; align-items: center; }
